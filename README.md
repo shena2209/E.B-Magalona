@@ -41,3 +41,11 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Contact form email
+
+The contact form sends submissions to the address in `CONTACT_TO_EMAIL` using the Resend API.
+Set `RESEND_API_KEY` and `CONTACT_TO_EMAIL` in the Vercel project’s Environment Variables.
+Keep the API key private; do not commit a real `.env` file. Resend's onboarding sender can only
+deliver to the email address associated with the Resend account. To send to another inbox, verify
+a sending domain in Resend and set `CONTACT_FROM_EMAIL` to an address on that domain.

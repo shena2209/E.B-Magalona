@@ -1,9 +1,8 @@
 ---
-// Set `action` (for example "/api/contact") once the server route exists.
 interface Props {
   action?: string;
 }
-const { action } = Astro.props;
+const { action = "/api/contact" } = Astro.props;
 const field =
   "mt-1 w-full rounded border border-line bg-bg px-3 py-2 text-fg placeholder:text-muted";
 ---
@@ -30,7 +29,7 @@ const field =
 
   <button
     type="submit"
-    class="self-start rounded bg-steel px-6 py-3 font-semibold text-barong hover:bg-ink dark:bg-steel-light dark:text-ink dark:hover:bg-gold-light"
+    class="self-start rounded bg-steel px-6 py-3 font-semibold text-barong hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60 dark:bg-steel-light dark:text-ink dark:hover:bg-gold-light"
   >
     Send message
   </button>
@@ -38,15 +37,48 @@ const field =
 </form>
 
 <script>
-  const form = document.getElementById("inquiry-form") as HTMLFormElement | null;
+  const form = document.getElementById("inquiry-form");
   const status = document.getElementById("form-status");
 
-  // Until a server route is connected, confirm on the page instead of sending.
-  if (form && !form.getAttribute("action")) {
-    form.addEventListener("submit", (event) => {
+  if (form instanceof HTMLFormElement) {
+    const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      form.reset();
-      if (status) status.textContent = "Thank you. Your message was recorded on this demo page.";
+      if (!form.reportValidity()) return;
+
+      if (submitButton) submitButton.disabled = true;
+      if (status) status.textContent = "Sending your message...";
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+        });
+
+        let result: { error?: string } | null = null;
+        try {
+          result = await response.json();
+        } catch {
+          result = null;
+        }
+
+        if (!response.ok) {
+          throw new Error(result?.error || "Your message could not be sent. Please try again.");
+        }
+
+        form.reset();
+        if (status) status.textContent = "Thank you. Your message was sent successfully.";
+      } catch (error) {
+        console.error("Contact form submission failed:", error);
+        if (status) {
+          status.textContent =
+            error instanceof Error ? error.message : "Your message could not be sent. Please try again.";
+        }
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
     });
   }
 </script>
