@@ -1,0 +1,52 @@
+---
+// Set `action` (for example "/api/contact") once the server route exists.
+interface Props {
+  action?: string;
+}
+const { action } = Astro.props;
+const field =
+  "mt-1 w-full rounded border border-line bg-bg px-3 py-2 text-fg placeholder:text-muted";
+---
+
+<form id="inquiry-form" action={action} method="POST" class="flex max-w-xl flex-col gap-5">
+  <div>
+    <label for="name" class="font-medium">Name</label>
+    <input class={field} type="text" id="name" name="name" required maxlength="100" autocomplete="name" />
+  </div>
+  <div>
+    <label for="email" class="font-medium">Email</label>
+    <input class={field} type="email" id="email" name="email" required autocomplete="email" />
+  </div>
+  <div>
+    <label for="message" class="font-medium">Your question or feedback</label>
+    <textarea class={field} id="message" name="message" rows="5" required maxlength="2000"></textarea>
+  </div>
+
+  <!-- Honeypot: hidden from people, but bots often fill it in. -->
+  <div class="hidden" aria-hidden="true">
+    <label for="website">Leave this field empty</label>
+    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <button
+    type="submit"
+    class="self-start rounded bg-steel px-6 py-3 font-semibold text-barong hover:bg-ink dark:bg-steel-light dark:text-ink dark:hover:bg-gold-light"
+  >
+    Send message
+  </button>
+  <p id="form-status" role="status" aria-live="polite" class="text-sm font-medium text-highlight"></p>
+</form>
+
+<script>
+  const form = document.getElementById("inquiry-form") as HTMLFormElement | null;
+  const status = document.getElementById("form-status");
+
+  // Until a server route is connected, confirm on the page instead of sending.
+  if (form && !form.getAttribute("action")) {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      form.reset();
+      if (status) status.textContent = "Thank you. Your message was recorded on this demo page.";
+    });
+  }
+</script>

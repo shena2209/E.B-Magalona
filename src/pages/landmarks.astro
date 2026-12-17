@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Section from "../components/Section.astro";
+import LandmarkCard from "../components/LandmarkCard.astro";
+import { landmarkPhotos, landmarks } from "../data/landmarks.js";
+---
+
+<BaseLayout title="Landmarks" description="Heritage sites and natural attractions in E.B. Magalona.">
+  <PageHeader
+    title="Heritage & Landmarks"
+    images={landmarkPhotos}
+  />
+  <Section id="catalog" title="Places to explore" intro={`${landmarks.length} sites across the coast and countryside.`}>
+    <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {landmarks.map((landmark) => <li><LandmarkCard landmark={landmark} /></li>)}
+    </ul>
+  </Section>
+</BaseLayout>

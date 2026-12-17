@@ -1,16 +1,70 @@
 ---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Section from "../components/Section.astro";
+import AutoCarousel from "../components/AutoCarousel.astro";
+import LandmarkCard from "../components/LandmarkCard.astro";
+import FestivalCard from "../components/FestivalCard.astro";
+import { landmarkPhotos, landmarks } from "../data/landmarks.js";
+import { festivals } from "../data/festivals.js";
+
+// Top 3 highlights come straight from the data arrays.
+const highlights = [
+  ...landmarks.filter((item) => item.featured).map((item) => ({ kind: "landmark", item })),
+  ...festivals.filter((item) => item.featured).map((item) => ({ kind: "festival", item })),
+].slice(0, 3);
+const homePhotos = [
+  {
+    src: "/images/saravia-plaza-night.jpg",
+    alt: "Saravia plaza illuminated at night",
+    caption: "Saravia / Negros Occidental",
+  },
+  ...landmarkPhotos,
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Home">
+  <section data-hero class="home-hero text-barong">
+    <AutoCarousel images={homePhotos} label="E.B. Magalona home photo slideshow" variant="hero" />
+    <div class="home-hero-content mx-auto flex w-full max-w-6xl items-center px-6 py-20 sm:py-28">
+      <div class="max-w-3xl">
+        <p data-hero-item class="mb-5 text-sm font-semibold uppercase tracking-[0.2em] text-gold-light">
+          Saravia / Negros Occidental
+        </p>
+        <h1 data-hero-item class="max-w-3xl text-5xl font-bold sm:text-7xl">E.B. Magalona</h1>
+        <p data-hero-item class="mt-4 font-display text-2xl text-gold-light sm:text-3xl">
+          Home of Historical &amp; Natural Treasures
+        </p>
+        <p data-hero-item class="mt-6 max-w-xl text-lg text-barong/90"></p>
+        <div data-hero-item class="mt-9 flex flex-wrap gap-4">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Section id="overview" title="A coastal town known for its blue crab">
+    <div class="reveal max-w-2xl space-y-4 text-muted"> 
+      <p>
+        E.B. Magalona sits on the northern coast of Negros Occidental and was once called Saravia. Its seven
+        coastal barangays depend on blue crab fishing for their living, and the town carries the title Blue
+        Crab Capital of Negros Occidental.
+      </p>
+      <p>
+        Visitors come for the mangrove eco-trails, the seaport sunsets and a festival calendar built around
+        the sea. Its six tourism sites welcomed 79,590 visitors in 2022.
+      </p>
+    </div>
+  </Section>
+
+  <Section id="highlights" title="Featured highlights" intro="Three places and events to start with.">
+    <ul data-home-highlights class="home-highlight-list grid gap-6 md:grid-cols-3">
+      {
+        highlights.map(({ kind, item }) => (
+          <li>
+            {kind === "landmark" ? <LandmarkCard landmark={item} /> : <FestivalCard festival={item} home />}
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+</BaseLayout>

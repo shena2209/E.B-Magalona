@@ -1,0 +1,28 @@
+---
+import AutoCarousel from "./AutoCarousel.astro";
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  images: {
+    src: string;
+    alt: string;
+    caption?: string;
+    fit?: "cover" | "contain";
+  }[];
+}
+const { title, subtitle, images } = Astro.props;
+---
+
+<section data-page-header class="page-hero text-barong">
+  <AutoCarousel images={images} label={`${title} photo slideshow`} variant="hero" />
+  <div class="page-hero-content mx-auto flex w-full max-w-6xl items-center px-6 py-20 sm:py-28">
+    <div class="max-w-3xl">
+      <p data-header-item class="mb-5 text-sm font-semibold uppercase tracking-[0.2em] text-gold-light">
+        E.B. Magalona / Negros Occidental
+      </p>
+      <h1 data-header-item class="text-4xl font-bold sm:text-6xl">{title}</h1>
+      {subtitle && <p data-header-item class="mt-4 max-w-xl text-lg text-barong/90">{subtitle}</p>}
+    </div>
+  </div>
+</section>

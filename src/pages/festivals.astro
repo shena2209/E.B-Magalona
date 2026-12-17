@@ -1,0 +1,42 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Section from "../components/Section.astro";
+import FestivalCard from "../components/FestivalCard.astro";
+import { festivals } from "../data/festivals.js";
+import { etiquette, travelTips } from "../data/tips.js";
+
+const ugyonan = festivals.find((festival) => festival.slug === "ugyonan-festival");
+const festivalHeroImages = ugyonan?.images?.filter((image) => image.fit !== "contain") ?? [];
+---
+
+<BaseLayout title="Festivals" description="Festivals and the cultural calendar of E.B. Magalona.">
+  <PageHeader
+    title="Festivals & Cultural Calendar"
+    subtitle="Parades, seafood and a town that celebrates the sea."
+    images={festivalHeroImages}
+  />
+
+  <Section id="calendar" title="The festival year" intro="Dates are approximate. Confirm with the tourism office before you travel.">
+    <ul class="grid gap-6 sm:grid-cols-2">
+      {festivals.map((festival) => <li><FestivalCard festival={festival} /></li>)}
+    </ul>
+  </Section>
+
+  <Section id="etiquette-tips" title="Visitor etiquette & travel tips">
+    <div class="grid gap-10 md:grid-cols-2">
+      <div class="reveal glass-panel rounded-2xl p-6">
+        <h3 class="text-xl font-bold">Etiquette</h3>
+        <ul class="mt-4 list-disc space-y-3 pl-5 text-muted marker:text-highlight">
+          {etiquette.map((tip) => <li>{tip}</li>)}
+        </ul>
+      </div>
+      <div class="reveal glass-panel rounded-2xl p-6">
+        <h3 class="text-xl font-bold">Travel tips</h3>
+        <ul class="mt-4 list-disc space-y-3 pl-5 text-muted marker:text-highlight">
+          {travelTips.map((tip) => <li>{tip}</li>)}
+        </ul>
+      </div>
+    </div>
+  </Section>
+</BaseLayout>

@@ -1,0 +1,49 @@
+---
+import AutoCarousel from "./AutoCarousel.astro";
+
+interface Props {
+  festival: {
+    name: string;
+    when: string;
+    where: string;
+    summary: string;
+    image?: string;
+    imageAlt?: string;
+    homeImage?: { src: string; alt: string };
+    images?: { src: string; alt: string; caption?: string; fit?: "cover" | "contain" }[];
+  };
+  home?: boolean;
+}
+const { festival, home = false } = Astro.props;
+---
+
+<article class="reveal glass-panel flex h-full flex-col overflow-hidden rounded-2xl border border-t-4 border-line border-t-steel">
+  {home && festival.homeImage ? (
+    <img
+      src={festival.homeImage.src}
+      alt={festival.homeImage.alt}
+      width="768"
+      height="432"
+      loading="lazy"
+      decoding="async"
+      class="aspect-[16/9] w-full object-cover"
+    />
+  ) : festival.images?.length ? (
+    <div class="p-2">
+      <AutoCarousel images={festival.images} label={`${festival.name} photo gallery`} />
+    </div>
+  ) : festival.image ? (
+    <div class="p-2">
+      <AutoCarousel
+        images={[{ src: festival.image, alt: festival.imageAlt || festival.name }]}
+        label={`${festival.name} photo`}
+      />
+    </div>
+  ) : null}
+  <div class="flex flex-1 flex-col p-6">
+    <p class="text-sm font-medium text-highlight">{festival.when}</p>
+    <h3 class="mt-1 text-xl font-bold">{festival.name}</h3>
+    <p class="text-sm text-muted">{festival.where}</p>
+    <p class="mt-4 text-sm">{festival.summary}</p>
+  </div>
+</article>

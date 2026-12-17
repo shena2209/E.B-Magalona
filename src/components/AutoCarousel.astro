@@ -1,0 +1,179 @@
+---
+interface Props {
+  images: {
+    src: string;
+    alt: string;
+    caption?: string;
+    fit?: "cover" | "contain";
+  }[];
+  label: string;
+  interval?: number;
+  variant?: "standard" | "hero";
+}
+
+const { images, label, interval = 5000, variant = "standard" } = Astro.props;
+---
+
+<div
+  class={variant === "hero" ? "auto-carousel auto-carousel-hero" : "auto-carousel"}
+  data-auto-carousel
+  data-interval={interval}
+  role="region"
+  aria-label={label}
+  aria-roledescription="carousel"
+  tabindex="0"
+>
+  <div class="auto-carousel-frame">
+    {
+      images.map((image, index) => (
+        <figure
+          class="auto-carousel-slide"
+          data-carousel-slide
+          data-active={index === 0 ? "true" : undefined}
+          aria-hidden={index === 0 ? "false" : "true"}
+          aria-roledescription="slide"
+          aria-label={`${index + 1} of ${images.length}`}
+        >
+          <img
+            src={image.src}
+            alt={image.alt}
+            data-fit={image.fit}
+            width="1280"
+            height="720"
+            loading="eager"
+            decoding="async"
+          />
+          {image.caption && <figcaption>{image.caption}</figcaption>}
+        </figure>
+      ))
+    }
+  </div>
+  {
+    images.length > 1 && (
+      <div class="auto-carousel-footer">
+        <span class="text-sm text-muted" data-carousel-status aria-live="off">
+          Photo 1 of {images.length}
+        </span>
+        <div class="auto-carousel-dots" role="group" aria-label="Choose a photo">
+          {images.map((image, index) => (
+            <button
+              type="button"
+              data-carousel-dot
+              data-slide-index={index}
+              aria-label={`Show photo ${index + 1}`}
+              aria-current={index === 0 ? "true" : undefined}
+            />
+          ))}
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.querySelectorAll<HTMLElement>("[data-auto-carousel]").forEach((carousel) => {
+    const slides = Array.from(carousel.querySelectorAll<HTMLElement>("[data-carousel-slide]"));
+    if (slides.length < 2 || carousel.hasAttribute("data-carousel-ready")) return;
+
+    carousel.setAttribute("data-carousel-ready", "");
+    const dots = Array.from(carousel.querySelectorAll<HTMLButtonElement>("[data-carousel-dot]"));
+    const status = carousel.querySelector<HTMLElement>("[data-carousel-status]");
+    const interval = Number(carousel.getAttribute("data-interval")) || 5000;
+    let activeIndex = 0;
+    let timer: ReturnType<typeof window.setInterval> | undefined;
+
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+    };
+
+    const show = (nextIndex: number, direction: number = 1) => {
+      const targetIndex = (nextIndex + slides.length) % slides.length;
+      if (targetIndex === activeIndex) return;
+
+      const outgoing = slides[activeIndex];
+      slides.forEach((slide) => slide.removeAttribute("data-leaving"));
+      outgoing.setAttribute("data-leaving", direction > 0 ? "left" : "right");
+      outgoing.addEventListener(
+        "animationend",
+        () => outgoing.removeAttribute("data-leaving"),
+        { once: true },
+      );
+
+      activeIndex = targetIndex;
+      slides.forEach((slide, index) => {
+        const isActive = index === activeIndex;
+        if (isActive) {
+          slide.setAttribute("data-active", "true");
+          slide.setAttribute("data-direction", direction > 0 ? "next" : "previous");
+        } else {
+          slide.removeAttribute("data-active");
+          slide.removeAttribute("data-direction");
+        }
+        slide.setAttribute("aria-hidden", String(!isActive));
+      });
+      dots.forEach((dot, index) => {
+        if (index === activeIndex) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+      if (status) status.textContent = `Photo ${activeIndex + 1} of ${slides.length}`;
+    };
+
+    const start = () => {
+      stop();
+      if (
+        reducedMotion.matches ||
+        document.hidden ||
+        carousel.contains(document.activeElement)
+      ) {
+        return;
+      }
+      timer = window.setInterval(() => show(activeIndex + 1, 1), interval);
+    };
+
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const targetIndex = Number(dot.getAttribute("data-slide-index"));
+        show(targetIndex, targetIndex > activeIndex ? 1 : -1);
+        start();
+      });
+    });
+
+    carousel.addEventListener("focusin", stop);
+    carousel.addEventListener("focusout", () => {
+      window.requestAnimationFrame(() => {
+        if (!carousel.contains(document.activeElement)) start();
+      });
+    });
+
+    let touchStartX: number | null = null;
+    carousel.addEventListener(
+      "touchstart",
+      (event) => {
+        touchStartX = event.changedTouches[0]?.clientX ?? null;
+      },
+      { passive: true },
+    );
+    carousel.addEventListener(
+      "touchend",
+      (event) => {
+        const touchEndX = event.changedTouches[0]?.clientX;
+        if (touchStartX !== null && touchEndX !== undefined) {
+          const distance = touchEndX - touchStartX;
+          if (Math.abs(distance) > 48) {
+            const direction = distance < 0 ? 1 : -1;
+            show(activeIndex + direction, direction);
+          }
+        }
+        touchStartX = null;
+      },
+      { passive: true },
+    );
+
+    document.addEventListener("visibilitychange", start);
+    reducedMotion.addEventListener("change", start);
+    start();
+  });
+</script>

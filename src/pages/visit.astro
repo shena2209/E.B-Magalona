@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Section from "../components/Section.astro";
+import ContactForm from "../components/ContactForm.astro";
+import { landmarkPhotos } from "../data/landmarks.js";
+---
+
+<BaseLayout title="Visit" description="How to get to E.B. Magalona, when to visit, and how to reach the tourism office.">
+  <PageHeader
+    title="Visitor Guide"
+    subtitle="Plan your trip and reach the tourism desk."
+    images={landmarkPhotos}
+  />
+
+  <Section id="practical-info" title="Practical information">
+    <dl class="reveal grid gap-8 md:grid-cols-3">
+      <div class="glass-panel rounded-2xl p-6">
+        <dt class="font-display text-xl font-bold">How to get there</dt>
+        <dd class="mt-2 text-sm text-muted">
+          E.B. Magalona lies on the northern coast of Negros Occidental, past Silay City on the national
+          highway from Bacolod City. Confirm current bus and van schedules locally before you go.
+        </dd>
+      </div>
+      <div class="glass-panel rounded-2xl p-6">
+        <dt class="font-display text-xl font-bold">Best months to visit</dt>
+        <dd class="mt-2 text-sm text-muted">
+          April brings the Ugyonan Festival and Panaad sa Negros. The drier months, roughly November to April,
+          suit the mangrove trails and sunsets. December has the seafood festival.
+        </dd>
+      </div>
+      <div class="glass-panel rounded-2xl p-6">
+        <dt class="font-display text-xl font-bold">Tourism office</dt>
+        <dd class="mt-2 text-sm text-muted">
+          Phone <a class="underline" href="tel:+63344956127">(034) 495 6127</a>. Open Monday to Friday,
+          8:00 AM to 5:00 PM (standard municipal hours; call to confirm).
+        </dd>
+      </div>
+    </dl>
+  </Section>
+
+  <Section id="inquiry" title="Tourism inquiry" intro="Ask a question or leave feedback for the visitor desk.">
+    <div class="reveal glass-panel rounded-2xl p-6 sm:p-8">
+      <ContactForm />
+    </div>
+  </Section>
+</BaseLayout>

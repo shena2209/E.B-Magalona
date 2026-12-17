@@ -1,0 +1,33 @@
+---
+interface Props {
+  landmark: {
+    name: string;
+    location: string;
+    category: string;
+    summary: string;
+    image?: string;
+    imageAlt?: string;
+  };
+}
+const { landmark } = Astro.props;
+---
+
+<article class="reveal glass-panel flex h-full flex-col overflow-hidden rounded-2xl border border-t-4 border-line border-t-gold">
+  {landmark.image && (
+    <img
+      src={landmark.image}
+      alt={landmark.imageAlt || landmark.name}
+      width="640"
+      height="480"
+      loading="lazy"
+      decoding="async"
+      class="aspect-[4/3] w-full object-cover"
+    />
+  )}
+  <div class="flex flex-1 flex-col p-6">
+    <p class="text-sm font-medium text-highlight">{landmark.category}</p>
+    <h3 class="mt-1 text-xl font-bold">{landmark.name}</h3>
+    <p class="text-sm text-muted">{landmark.location}</p>
+    <p class="mt-4 text-sm">{landmark.summary}</p>
+  </div>
+</article>
